@@ -6,9 +6,9 @@
     <title>WinScroll Desktop v2.2.20 — Fast Virtual Desktop Navigation for Windows</title>
     <meta name="description" content="A lightweight, 100% offline Windows utility for ultra-fast Virtual Desktop navigation and instant Taskbar Auto-Hide control.">
     
-    <!-- Favicon dan ikon aplikasi dari folder aset -->
-    <link rel="icon" type="image/png" href="icon.png">
-    <link rel="apple-touch-icon" href="icon.png">
+    <!-- Favicon dan ikon aplikasi langsung dari repositori GitHub -->
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/aeriforion/winscroll-desktop/main/icon.png">
+    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/aeriforion/winscroll-desktop/main/icon.png">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -181,10 +181,9 @@
 </head>
 <body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-    <!-- NAVBAR: Tanpa logo di kiri, tautan navigasi terpusat di tengah, tombol aksi di kanan -->
+    <!-- NAVBAR -->
     <header class="sticky top-0 z-40 bg-[#0B101B]/95 backdrop-blur-sm border-b border-slate-800/80">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 grid grid-cols-2 md:grid-cols-3 items-center gap-4">
-            <!-- Spacer kiri (untuk menjaga navigasi tetap presisi di tengah pada layar desktop) -->
             <div class="hidden md:block"></div>
 
             <!-- Navigation Links (Centered) -->
@@ -217,15 +216,15 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
                 
-                <!-- Kolom Kiri: Brand Header, Tagline, Deskripsi, CTA, & Kotak Keamanan -->
+                <!-- Kolom Kiri -->
                 <div class="lg:col-span-6 space-y-6 pt-1">
                     
-                    <!-- Brand Hero Header + Tagline (Terpusat di dalam kolom kiri sesuai referensi) -->
+                    <!-- Brand Hero Header + Tagline -->
                     <div class="text-center space-y-3.5 px-1 sm:px-2">
                         <div class="inline-flex items-center justify-center gap-3.5">
                             <!-- Logo WinScroll 52px x 52px -->
                             <div class="w-[52px] h-[52px] rounded-xl bg-[#111827] border border-slate-800 p-1.5 flex items-center justify-center shadow-lg shrink-0">
-                                <img src="icon.png" alt="WinScroll Desktop" class="w-full h-full object-contain">
+                                <img src="./icon.png" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/aeriforion/winscroll-desktop/main/icon.png';" alt="WinScroll Desktop" class="w-full h-full object-contain">
                             </div>
                             <h1 class="text-3xl sm:text-[42px] font-extrabold tracking-tight leading-none">
                                 <span class="text-white">WinScroll-</span><span class="text-[#4E7BF2]">Desktop</span>
@@ -237,14 +236,14 @@
                         </p>
                     </div>
 
-                    <!-- Main Description Paragraph (Rata Kiri) -->
+                    <!-- Main Description Paragraph -->
                     <p class="text-base sm:text-[17px] text-slate-200 leading-relaxed text-left pt-1" data-web-i18n="heroSubtitle">
                         A lightweight Windows utility for ultra-fast Virtual Desktop navigation and instant Taskbar Auto-Hide control. Hold the <kbd class="web-kbd mx-1 align-middle">Win</kbd> key to switch workspaces, send windows across desktops, or drag any window from anywhere.
                     </p>
 
-                    <!-- CTA Buttons Row (Rata Kiri) -->
+                    <!-- CTA Buttons Row -->
                     <div class="flex flex-wrap items-center justify-start gap-3 pt-1">
-                        <a href="https://github.com/aeriforion" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-lg bg-[#1E6CE0] hover:bg-[#195BC0] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm">
+                        <a href="https://github.com/aeriforion/winscroll-desktop/releases" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-lg bg-[#1E6CE0] hover:bg-[#195BC0] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
@@ -269,7 +268,7 @@
                     </div>
                 </div>
 
-                <!-- Kolom Kanan: Interactive Live UI Preview (Sejajar langsung dengan bagian atas Hero, tanpa teks petunjuk di atasnya) -->
+                <!-- Kolom Kanan: Interactive Live UI Preview -->
                 <div class="lg:col-span-6 flex flex-col items-center lg:items-end">
                     <div class="w-full max-w-[530px]">
                         
@@ -279,7 +278,7 @@
                             <!-- Windows 11 Title Bar -->
                             <div class="h-9 bg-[#D3DCE6] px-3.5 flex items-center justify-between select-none border-b border-slate-300/90">
                                 <div class="flex items-center gap-2">
-                                    <img src="icon.png" alt="" class="w-4 h-4 shrink-0 object-contain">
+                                    <img src="./icon.png" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/aeriforion/winscroll-desktop/main/icon.png';" alt="" class="w-4 h-4 shrink-0 object-contain">
                                     <span class="text-xs text-slate-600 font-normal">WinScroll Desktop</span>
                                 </div>
                                 <div class="flex items-center gap-1">
@@ -300,7 +299,7 @@
                                 <!-- Baris 1 -->
                                 <div class="flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-3">
-                                        <img src="icon.png" alt="WinScroll Desktop" class="w-11 h-11 shrink-0 object-contain">
+                                        <img src="./icon.png" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/aeriforion/winscroll-desktop/main/icon.png';" alt="WinScroll Desktop" class="w-11 h-11 shrink-0 object-contain">
                                         <div>
                                             <div class="text-[16px] font-semibold text-win-text leading-tight">WinScroll Desktop</div>
                                             <div class="flex items-center gap-1.5 mt-0.5">
@@ -336,7 +335,7 @@
                                 </div>
                             </div>
 
-                            <!-- Scrollable Feature Cards Area (Semua 7 Kartu Lengkap) -->
+                            <!-- Scrollable Feature Cards Area -->
                             <div class="main-cards-area px-4 pb-3 space-y-2.5 max-h-[475px] overflow-y-auto preview-scroll transition-opacity">
                                 
                                 <!-- KARTU 1: Slide Virtual Desktops -->
@@ -702,7 +701,7 @@
     <footer class="border-t border-slate-800/80 py-7 bg-[#080C14]">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2.5">
-                <img src="icon.png" alt="" class="w-5 h-5 shrink-0 object-contain">
+                <img src="./icon.png" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/aeriforion/winscroll-desktop/main/icon.png';" alt="" class="w-5 h-5 shrink-0 object-contain">
                 <span class="text-xs font-semibold text-slate-300">© 2026 aeriforion. All rights reserved.</span>
             </div>
 
@@ -724,7 +723,7 @@
             <!-- Windows 11 Dialog Title Bar -->
             <div class="h-9 bg-white px-3.5 flex items-center justify-between border-b border-slate-200 select-none">
                 <div class="flex items-center gap-2">
-                    <img src="icon.png" alt="" class="w-4 h-4 shrink-0 object-contain">
+                    <img src="./icon.png" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/aeriforion/winscroll-desktop/main/icon.png';" alt="" class="w-4 h-4 shrink-0 object-contain">
                     <span class="text-xs font-medium text-slate-700" data-modal-i18n="dialogTitle">About and Donate • WinScroll Desktop</span>
                 </div>
                 <button onclick="toggleAboutModal(false)" class="w-8 h-7 rounded hover:bg-red-500 hover:text-white flex items-center justify-center text-slate-600 transition-colors" title="Close">
@@ -738,9 +737,9 @@
                 <!-- Developer Profile Card -->
                 <div class="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs space-y-3">
                     <div class="flex items-center gap-3.5">
-                        <!-- Avatar dengan fallback Emoji -->
+                        <!-- Avatar dengan fallback GitHub Raw & Emoji -->
                         <div class="w-14 h-14 rounded-full overflow-hidden border border-slate-200 shrink-0 bg-pink-100 flex items-center justify-center">
-                            <img src="avatar.png" alt="Aeriforion Avatar" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <img src="./avatar.png" alt="Aeriforion Avatar" class="w-full h-full object-cover" onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='https://raw.githubusercontent.com/aeriforion/winscroll-desktop/main/avatar.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
                             <span style="display:none;" class="text-2xl">🐱</span>
                         </div>
                         <div>
@@ -846,12 +845,9 @@
 
     <script>
         let isPreviewMasterOn = true;
-        let siteLang = 'en'; // Default English
+        let siteLang = 'en';
         let taskbarHiddenDemo = false;
 
-        /**
-         * Menampilkan atau menyembunyikan modal About & Donate
-         */
         function toggleAboutModal(show) {
             const modal = document.getElementById('aboutModal');
             if (show) {
@@ -863,9 +859,6 @@
             }
         }
 
-        /**
-         * Mengubah status Master Switch pada simulasi jendela aplikasi
-         */
         function toggleMasterSwitch() {
             isPreviewMasterOn = !isPreviewMasterOn;
             const btn = document.getElementById('masterToggle');
@@ -894,9 +887,6 @@
             }
         }
 
-        /**
-         * Mengaktifkan/menonaktifkan kartu fitur individual di jendela preview
-         */
         function togglePreviewCard(cardId, titleKey) {
             const card = document.getElementById(cardId);
             const btn = card.querySelector('.win-toggle');
@@ -908,9 +898,6 @@
             updatePreviewLog(`${name}: ${nowOn ? (siteLang === 'en' ? 'Enabled' : 'Diaktifkan') : (siteLang === 'en' ? 'Disabled' : 'Dimatikan')}`);
         }
 
-        /**
-         * Toggle tombol switch sederhana (Startup & System Tray)
-         */
         function toggleSimpleBtn(btn) {
             const nowOn = btn.classList.contains('off');
             btn.classList.toggle('on', nowOn);
@@ -918,9 +905,6 @@
             updatePreviewLog(nowOn ? 'Setting enabled' : 'Setting disabled');
         }
 
-        /**
-         * Mengubah pilihan pada segmented control di dalam kartu
-         */
         function selectSeg(btn) {
             const group = btn.parentElement;
             group.querySelectorAll('button').forEach(b => {
@@ -930,9 +914,6 @@
             updatePreviewLog(`Selected: ${btn.textContent.trim()}`);
         }
 
-        /**
-         * Simulasi tombol Toggle Now untuk Auto-Hide Taskbar
-         */
         function triggerTaskbarDemo() {
             taskbarHiddenDemo = !taskbarHiddenDemo;
             const msg = taskbarHiddenDemo
@@ -942,9 +923,6 @@
             showToast(msg);
         }
 
-        /**
-         * Memperbarui log timestamp pada footer jendela preview
-         */
         function updatePreviewLog(text) {
             const now = new Date().toTimeString().split(' ')[0];
             document.getElementById('previewLog').textContent = `${now} • ${text}`;
@@ -961,7 +939,6 @@
             }, 2400);
         }
 
-        // Kamus Bahasa Lengkap (English Default & Bahasa Indonesia)
         const webDict = {
             en: {
                 navFeatures: 'Features',
@@ -1026,7 +1003,7 @@
                 f5Title: 'Sembunyikan Taskbar Otomatis',
                 f5Desc: 'Sembunyikan atau munculkan kembali bilah Taskbar bawah Windows secara cepat agar area layar lebih luas.',
                 f6Title: 'Tutup Aplikasi Aktif',
-                f6Desc: 'Tutup jendela aplikasi yang sedang aktif dengan satu tangan—lebih mudah dijangkau daripada Alt + F4.',
+                f6Desc: 'Tutup jendela aplikasi yang sedang aktif dengan satu tangan—lebih mudah dijangkau daripada menekan Alt + F4.',
                 why1Title: 'Offline &amp; Privasi Terjaga',
                 why1Desc: 'WinScroll Desktop tidak membutuhkan akses internet sama sekali. Tanpa telemetri, analitik, maupun koneksi ke server luar.',
                 why2Title: 'Ringan di System Tray',
@@ -1149,9 +1126,6 @@
             }
         };
 
-        /**
-         * Mengganti bahasa seluruh halaman web, preview aplikasi, dan modal (EN <-> ID)
-         */
         function toggleSiteLanguage() {
             siteLang = siteLang === 'en' ? 'id' : 'en';
             document.documentElement.lang = siteLang;
