@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WinScroll Desktop v2.2.20 — Fast Virtual Desktop Navigation for Windows</title>
+    <meta name="description" content="A lightweight, 100% offline Windows utility for ultra-fast Virtual Desktop navigation and instant Taskbar Auto-Hide control.">
+    
+    <!-- Favicon dan ikon aplikasi dari folder aset -->
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Segoe UI Variable"', '"Segoe UI"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        win: {
+                            bg: '#DDE3EB',
+                            card: '#FFFFFF',
+                            border: '#CBD5E1',
+                            primary: '#0067C0',
+                            primaryHover: '#005A9E',
+                            text: '#1A1A1A',
+                            subtext: '#475569',
+                            segmentBg: '#E2E8F0',
+                        }
+                    },
+                    boxShadow: {
+                        'win-window': '0 22px 50px rgba(0, 0, 0, 0.55), 0 0 1px rgba(255, 255, 255, 0.25)',
+                        'win-card': '0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B101B;
+            color: #F8FAFC;
+        }
+
+        /* Tuts Keyboard Fisik (Web Dark Mode) */
+        .web-kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #E2E8F0;
+            background-color: #161F30;
+            border: 1px solid #334155;
+            border-radius: 5px;
+            box-shadow: 0 1.5px 0 #020617;
+            min-width: 28px;
+            height: 26px;
+            user-select: none;
+        }
+
+        /* Tuts Keyboard Fisik (Simulasi Jendela Windows 11) */
+        .app-kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1A1A1A;
+            background-color: #FAFAFA;
+            border: 1px solid #D1D1D1;
+            border-radius: 5px;
+            box-shadow: 0 1.5px 0 #C2C2C2;
+            min-width: 26px;
+            height: 24px;
+            user-select: none;
+        }
+
+        /* Windows 11 Toggle Switch */
+        .win-toggle {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            width: 38px;
+            height: 19px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            flex-shrink: 0;
+        }
+        .win-toggle.off {
+            background-color: #F8FAFC;
+            border: 1.5px solid #64748B;
+        }
+        .win-toggle.off:hover {
+            background-color: #E2E8F0;
+        }
+        .win-toggle.on {
+            background-color: #0067C0;
+            border: 1px solid #0067C0;
+        }
+        .win-toggle.on:hover {
+            background-color: #005A9E;
+        }
+        .win-toggle-thumb {
+            width: 11px;
+            height: 11px;
+            border-radius: 9999px;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+        }
+        .win-toggle.off .win-toggle-thumb {
+            background-color: #5F6368;
+            transform: translateX(3px);
+        }
+        .win-toggle.on .win-toggle-thumb {
+            background-color: #FFFFFF;
+            transform: translateX(22px);
+        }
+
+        /* Transisi kartu nonaktif pada preview */
+        .feature-card.disabled-card .card-body-controls {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+        .app-disabled .main-cards-area {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* Custom Checkbox Windows 11 */
+        .win-checkbox {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 1px solid #8A8A8A;
+            border-radius: 4px;
+            background-color: #FFFFFF;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .win-checkbox:checked {
+            background-color: #0067C0;
+            border-color: #0067C0;
+        }
+        .win-checkbox:checked::after {
+            content: '';
+            width: 4px;
+            height: 8px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            margin-bottom: 1px;
+        }
+
+        /* Scrollbar halus ala Windows 11 */
+        .preview-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .preview-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .preview-scroll::-webkit-scrollbar-thumb {
+            background: #B8C4D4;
+            border-radius: 9999px;
+        }
+        .preview-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- NAVBAR: Tanpa logo di kiri, tautan navigasi terpusat di tengah, tombol aksi di kanan -->
+    <header class="sticky top-0 z-40 bg-[#0B101B]/95 backdrop-blur-sm border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 grid grid-cols-2 md:grid-cols-3 items-center gap-4">
+            <!-- Spacer kiri (untuk menjaga navigasi tetap presisi di tengah pada layar desktop) -->
+            <div class="hidden md:block"></div>
+
+            <!-- Navigation Links (Centered) -->
+            <nav class="flex items-center justify-start md:justify-center gap-5 sm:gap-7 text-xs sm:text-sm font-medium text-slate-300">
+                <a href="#features" class="hover:text-white transition-colors whitespace-nowrap" data-web-i18n="navFeatures">Features</a>
+                <a href="#security" class="hover:text-white transition-colors whitespace-nowrap" data-web-i18n="navSecurity">Offline & Safe</a>
+                <a href="#install" class="hover:text-white transition-colors whitespace-nowrap" data-web-i18n="navInstall">Quick Start</a>
+            </nav>
+
+            <!-- Right Actions -->
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="toggleSiteLanguage()" class="px-2.5 py-1.5 rounded-md bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition-colors">
+                    <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                    <span id="siteLangLabel">EN</span>
+                </button>
+
+                <button onclick="toggleAboutModal(true)" class="px-2.5 py-1.5 rounded-md bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition-colors whitespace-nowrap">
+                    <span class="text-rose-400 leading-none">♥</span>
+                    <span data-web-i18n="navAboutBtn">About & Donate</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="pt-8 pb-16 sm:pt-10 sm:pb-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+                
+                <!-- Kolom Kiri: Brand Header, Tagline, Deskripsi, CTA, & Kotak Keamanan -->
+                <div class="lg:col-span-6 space-y-6 pt-1">
+                    
+                    <!-- Brand Hero Header + Tagline (Terpusat di dalam kolom kiri sesuai referensi) -->
+                    <div class="text-center space-y-3.5 px-1 sm:px-2">
+                        <div class="inline-flex items-center justify-center gap-3.5">
+                            <!-- Logo WinScroll 52px x 52px -->
+                            <div class="w-[52px] h-[52px] rounded-xl bg-[#111827] border border-slate-800 p-1.5 flex items-center justify-center shadow-lg shrink-0">
+                                <img src="icon.png" alt="WinScroll Desktop" class="w-full h-full object-contain">
+                            </div>
+                            <h1 class="text-3xl sm:text-[42px] font-extrabold tracking-tight leading-none">
+                                <span class="text-white">WinScroll-</span><span class="text-[#4E7BF2]">Desktop</span>
+                            </h1>
+                        </div>
+
+                        <p class="text-[13px] text-slate-400 leading-relaxed max-w-lg mx-auto" data-web-i18n="heroTagline">
+                            Ultra-fast Virtual Desktop navigation, instant window dragging, and one-key Taskbar Auto-Hide for Windows 10 &amp; 11. Built as a lightweight, offline utility with zero telemetry.
+                        </p>
+                    </div>
+
+                    <!-- Main Description Paragraph (Rata Kiri) -->
+                    <p class="text-base sm:text-[17px] text-slate-200 leading-relaxed text-left pt-1" data-web-i18n="heroSubtitle">
+                        A lightweight Windows utility for ultra-fast Virtual Desktop navigation and instant Taskbar Auto-Hide control. Hold the <kbd class="web-kbd mx-1 align-middle">Win</kbd> key to switch workspaces, send windows across desktops, or drag any window from anywhere.
+                    </p>
+
+                    <!-- CTA Buttons Row (Rata Kiri) -->
+                    <div class="flex flex-wrap items-center justify-start gap-3 pt-1">
+                        <a href="https://github.com/aeriforion" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-lg bg-[#1E6CE0] hover:bg-[#195BC0] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span data-web-i18n="downloadBtn">Download v2.2.20 (.exe)</span>
+                        </a>
+
+                        <button onclick="toggleAboutModal(true)" class="w-full sm:w-auto px-5 py-3 rounded-lg bg-[#1B2333] hover:bg-[#232D42] border border-slate-700/80 text-slate-200 font-medium text-sm flex items-center justify-center gap-2 transition-colors">
+                            <span class="text-rose-400">♥</span>
+                            <span data-web-i18n="supportBtn">About & Donate</span>
+                        </button>
+                    </div>
+
+                    <!-- Offline & Safety Info Box -->
+                    <div class="p-4 rounded-xl bg-[#0F1523] border border-slate-800/90 text-left space-y-1.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            <span data-web-i18n="offlineBadgeTitle">100% Offline & Safe Execution</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="offlineBadgeDesc">
+                            Proprietary standalone freeware built by Aeriforion. Operates strictly offline with zero internet requests, zero telemetry, and no background data collection.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Interactive Live UI Preview (Sejajar langsung dengan bagian atas Hero, tanpa teks petunjuk di atasnya) -->
+                <div class="lg:col-span-6 flex flex-col items-center lg:items-end">
+                    <div class="w-full max-w-[530px]">
+                        
+                        <!-- Jendela Aplikasi Simulasi Windows 11 -->
+                        <div id="appWindow" class="w-full bg-win-bg rounded-xl shadow-win-window border border-slate-400/50 overflow-hidden flex flex-col text-win-text">
+                            
+                            <!-- Windows 11 Title Bar -->
+                            <div class="h-9 bg-[#D3DCE6] px-3.5 flex items-center justify-between select-none border-b border-slate-300/90">
+                                <div class="flex items-center gap-2">
+                                    <img src="icon.png" alt="" class="w-4 h-4 shrink-0 object-contain">
+                                    <span class="text-xs text-slate-600 font-normal">WinScroll Desktop</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="showToast(siteLang === 'en' ? 'Window minimized to System Tray' : 'Jendela diminimalkan ke System Tray')" title="Minimize" class="w-8 h-7 rounded hover:bg-black/5 flex items-center justify-center text-slate-600 transition-colors">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+                                    </button>
+                                    <button onclick="showToast(siteLang === 'en' ? 'Window size is already optimal' : 'Ukuran jendela sudah optimal')" title="Maximize" class="w-8 h-7 rounded hover:bg-black/5 flex items-center justify-center text-slate-600 transition-colors">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg>
+                                    </button>
+                                    <button onclick="showToast(siteLang === 'en' ? 'App running in System Tray' : 'Aplikasi berjalan di System Tray')" title="Close" class="w-8 h-7 rounded hover:bg-red-500 hover:text-white flex items-center justify-center text-slate-600 transition-colors">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- App Header (2 Baris) -->
+                            <div class="px-4 pt-3 pb-3 flex flex-col gap-2.5">
+                                <!-- Baris 1 -->
+                                <div class="flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <img src="icon.png" alt="WinScroll Desktop" class="w-11 h-11 shrink-0 object-contain">
+                                        <div>
+                                            <div class="text-[16px] font-semibold text-win-text leading-tight">WinScroll Desktop</div>
+                                            <div class="flex items-center gap-1.5 mt-0.5">
+                                                <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                                <span id="headerSubtitle" class="text-xs font-medium text-emerald-700">Active • Running in Tray</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Master Switch -->
+                                    <div class="flex items-center gap-2 bg-white/85 px-2.5 py-1.5 rounded-full border border-win-border/80">
+                                        <span id="masterStatusLabel" class="text-xs font-semibold text-win-text min-w-[40px] text-right">Active</span>
+                                        <button id="masterToggle" onclick="toggleMasterSwitch()" role="switch" aria-checked="true" class="win-toggle on" title="Toggle All Features">
+                                            <span class="win-toggle-thumb"></span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Baris 2: Tombol Bahasa & About and Donate -->
+                                <div class="flex flex-wrap items-center justify-start gap-2 pt-0.5">
+                                    <button onclick="toggleSiteLanguage()" class="px-3 py-1 rounded-full bg-white hover:bg-blue-50/70 hover:border-blue-300 border border-win-border text-xs font-medium text-win-text flex items-center gap-1.5 transition-colors">
+                                        <svg class="w-3.5 h-3.5 text-win-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                        </svg>
+                                        <span data-app-i18n="appLangBtn">Language: English</span>
+                                    </button>
+
+                                    <button onclick="toggleAboutModal(true)" class="px-3 py-1 rounded-full bg-white hover:bg-rose-50/70 hover:border-rose-300 border border-win-border text-xs font-medium text-win-text flex items-center gap-1.5 transition-colors ring-2 ring-rose-500/20">
+                                        <span class="text-rose-500 text-sm leading-none">♥</span>
+                                        <span data-app-i18n="appAboutBtn">About and Donate</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Scrollable Feature Cards Area (Semua 7 Kartu Lengkap) -->
+                            <div class="main-cards-area px-4 pb-3 space-y-2.5 max-h-[475px] overflow-y-auto preview-scroll transition-opacity">
+                                
+                                <!-- KARTU 1: Slide Virtual Desktops -->
+                                <div id="p-card-1" class="feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-win-card">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="space-y-1">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <kbd class="app-kbd">Win</kbd>
+                                                <span class="text-xs text-slate-400 font-medium">+</span>
+                                                <kbd class="app-kbd">Scroll</kbd>
+                                                <h2 class="text-[13px] font-semibold text-win-text ml-1" data-app-i18n="c1Title">Slide Virtual Desktops</h2>
+                                            </div>
+                                            <p class="text-[11px] text-win-subtext leading-relaxed" data-app-i18n="c1Desc">
+                                                Switch between virtual desktops effortlessly by holding the <strong>Windows</strong> key and rolling your mouse <strong>Scroll</strong> wheel.
+                                            </p>
+                                        </div>
+                                        <button onclick="togglePreviewCard('p-card-1', 'c1Title')" class="win-toggle on mt-0.5"><span class="win-toggle-thumb"></span></button>
+                                    </div>
+
+                                    <div class="card-body-controls mt-2.5 pt-2 border-t border-slate-200/80 space-y-1.5">
+                                        <!-- Direction -->
+                                        <div class="grid grid-cols-12 items-center gap-2">
+                                            <label class="col-span-4 text-[11px] font-medium text-slate-600" data-app-i18n="dirLbl">Direction</label>
+                                            <div class="col-span-8 bg-win-segmentBg p-0.5 rounded-md grid grid-cols-2 gap-0.5">
+                                                <button onclick="selectSeg(this)" class="bg-win-primary text-white text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="dir1">Down → Right</button>
+                                                <button onclick="selectSeg(this)" class="text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="dir2">Up → Right</button>
+                                            </div>
+                                        </div>
+                                        <!-- Animation -->
+                                        <div class="grid grid-cols-12 items-center gap-2">
+                                            <label class="col-span-4 text-[11px] font-medium text-slate-600" data-app-i18n="animLbl">Animation</label>
+                                            <div class="col-span-8 bg-win-segmentBg p-0.5 rounded-md grid grid-cols-2 gap-0.5">
+                                                <button onclick="selectSeg(this)" class="bg-win-primary text-white text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="anim1">Windows Default</button>
+                                                <button onclick="selectSeg(this)" class="text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="anim2">No Animation</button>
+                                            </div>
+                                        </div>
+                                        <!-- Scroll Sensitivity -->
+                                        <div class="grid grid-cols-12 items-center gap-2">
+                                            <label class="col-span-4 text-[11px] font-medium text-slate-600" data-app-i18n="sensLbl">Scroll Sensitivity</label>
+                                            <div class="col-span-8 bg-win-segmentBg p-0.5 rounded-md grid grid-cols-3 gap-0.5">
+                                                <button onclick="selectSeg(this)" class="text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="s1">Fast</button>
+                                                <button onclick="selectSeg(this)" class="text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="s2">Normal</button>
+                                                <button onclick="selectSeg(this)" class="bg-win-primary text-white text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="s3">Relaxed</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- KARTU 2: Jump to Desktop -->
+                                <div id="p-card-2" class="feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-win-card">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="space-y-1">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <kbd class="app-kbd">Win</kbd>
+                                                <span class="text-xs text-slate-400 font-medium">+</span>
+                                                <kbd id="pJumpBadge" class="app-kbd">1–9</kbd>
+                                                <h2 class="text-[13px] font-semibold text-win-text ml-1" data-app-i18n="c2Title">Jump to Desktop</h2>
+                                            </div>
+                                            <p class="text-[11px] text-win-subtext leading-relaxed" data-app-i18n="c2Desc">
+                                                Jump directly to a specific virtual desktop number (e.g., press <strong>Win + 2</strong> to go straight to desktop #2).
+                                            </p>
+                                        </div>
+                                        <button onclick="togglePreviewCard('p-card-2', 'c2Title')" class="win-toggle on mt-0.5"><span class="win-toggle-thumb"></span></button>
+                                    </div>
+
+                                    <div class="card-body-controls mt-2.5 pt-2 border-t border-slate-200/80 space-y-2">
+                                        <div class="grid grid-cols-12 items-center gap-2">
+                                            <label class="col-span-4 text-[11px] font-medium text-slate-600" data-app-i18n="rangeLbl">Desktop Range</label>
+                                            <div class="col-span-8 bg-win-segmentBg p-0.5 rounded-md grid grid-cols-3 gap-0.5">
+                                                <button onclick="selectSeg(this); document.getElementById('pJumpBadge').textContent='1–4'" class="text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors">1–4</button>
+                                                <button onclick="selectSeg(this); document.getElementById('pJumpBadge').textContent='1–6'" class="text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors">1–6</button>
+                                                <button onclick="selectSeg(this); document.getElementById('pJumpBadge').textContent='1–9'" class="bg-win-primary text-white text-[11px] font-medium py-1 px-2 rounded transition-colors">1–9</button>
+                                            </div>
+                                        </div>
+                                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                                            <input type="checkbox" checked onchange="updatePreviewLog(this.checked ? 'Auto-create desktop: On' : 'Auto-create desktop: Off')" class="win-checkbox">
+                                            <span class="text-[11px] text-win-text" data-app-i18n="autoCreateChk">Create new virtual desktop automatically if it doesn't exist</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- KARTU 3: Move Active Window -->
+                                <div id="p-card-3" class="feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-win-card">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="space-y-1">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <kbd class="app-kbd">Win</kbd>
+                                                <span class="text-xs text-slate-400 font-medium">+</span>
+                                                <kbd id="pModBadge" class="app-kbd bg-blue-50/70 border-blue-300 text-win-primary">Shift</kbd>
+                                                <span class="text-xs text-slate-400 font-medium">+</span>
+                                                <kbd class="app-kbd">1–9</kbd>
+                                                <h2 class="text-[13px] font-semibold text-win-text ml-1" data-app-i18n="c3Title">Move Active Window</h2>
+                                            </div>
+                                            <p class="text-[11px] text-win-subtext leading-relaxed" data-app-i18n="c3Desc">
+                                                Send your currently focused application window to a specific virtual desktop without closing it.
+                                            </p>
+                                        </div>
+                                        <button onclick="togglePreviewCard('p-card-3', 'c3Title')" class="win-toggle on mt-0.5"><span class="win-toggle-thumb"></span></button>
+                                    </div>
+
+                                    <div class="card-body-controls mt-2.5 pt-2 border-t border-slate-200/80 space-y-1.5">
+                                        <div class="grid grid-cols-12 items-center gap-2">
+                                            <label class="col-span-4 text-[11px] font-medium text-slate-600" data-app-i18n="shortcutLbl">Shortcut</label>
+                                            <div class="col-span-8 bg-win-segmentBg p-0.5 rounded-md grid grid-cols-3 gap-0.5">
+                                                <button onclick="selectSeg(this); document.getElementById('pModBadge').textContent='Alt'" class="text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors">Win + Alt</button>
+                                                <button onclick="selectSeg(this); document.getElementById('pModBadge').textContent='Shift'" class="bg-win-primary text-white text-[11px] font-medium py-1 px-2 rounded transition-colors">Win + Shift</button>
+                                                <button onclick="selectSeg(this); document.getElementById('pModBadge').textContent='Alt / Shift'" class="text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="bothLbl">Both</button>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-12 items-center gap-2">
+                                            <label class="col-span-4 text-[11px] font-medium text-slate-600" data-app-i18n="afterMoveLbl">After Moving</label>
+                                            <div class="col-span-8 bg-win-segmentBg p-0.5 rounded-md grid grid-cols-2 gap-0.5">
+                                                <button onclick="selectSeg(this)" class="text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="stayOpt">Stay on Desktop</button>
+                                                <button onclick="selectSeg(this)" class="bg-win-primary text-white text-[11px] font-medium py-1 px-2 rounded transition-colors" data-app-i18n="followOpt">Follow Window</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- KARTU 4: Drag Any Window -->
+                                <div id="p-card-4" class="feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-win-card">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="space-y-1">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <kbd class="app-kbd">Win</kbd>
+                                                <span class="text-xs text-slate-400 font-medium">+</span>
+                                                <kbd class="app-kbd">Drag</kbd>
+                                                <h2 class="text-[13px] font-semibold text-win-text ml-1" data-app-i18n="c4Title">Drag Any Window</h2>
+                                                <span class="text-[10px] text-slate-400" data-app-i18n="c4Tag">Titlebar / Borderless</span>
+                                            </div>
+                                            <p class="text-[11px] text-win-subtext leading-relaxed" data-app-i18n="c4Desc">
+                                                Hold the <strong>Windows</strong> key and click-drag anywhere inside a window to move it (no need to grab the top title bar).
+                                            </p>
+                                        </div>
+                                        <button onclick="togglePreviewCard('p-card-4', 'c4Title')" class="win-toggle on mt-0.5"><span class="win-toggle-thumb"></span></button>
+                                    </div>
+                                    <div class="card-body-controls mt-2 pt-2 border-t border-slate-200/80">
+                                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                                            <input type="checkbox" onchange="updatePreviewLog(this.checked ? 'Windows Snap on drag: On' : 'Windows Snap on drag: Off')" class="win-checkbox">
+                                            <span class="text-[11px] text-win-text" data-app-i18n="snapChk">Enable Windows Snap options when dragged to screen edges</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- KARTU 5: Auto-Hide Taskbar -->
+                                <div id="p-card-5" class="feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-win-card">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="space-y-1">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <kbd class="app-kbd">Win</kbd>
+                                                <span class="text-xs text-slate-400 font-medium">+</span>
+                                                <kbd class="app-kbd">T</kbd>
+                                                <h2 class="text-[13px] font-semibold text-win-text ml-1" data-app-i18n="c5Title">Auto-Hide Taskbar</h2>
+                                            </div>
+                                            <p class="text-[11px] text-win-subtext leading-relaxed" data-app-i18n="c5Desc">
+                                                Quickly hide or reveal the bottom Windows taskbar to maximize your workspace screen area.
+                                            </p>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0 mt-0.5">
+                                            <button onclick="triggerTaskbarDemo()" class="card-body-controls px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300/80 text-[11px] font-medium text-win-text transition-colors" data-app-i18n="toggleNowBtn">
+                                                Toggle Now
+                                            </button>
+                                            <button onclick="togglePreviewCard('p-card-5', 'c5Title')" class="win-toggle on"><span class="win-toggle-thumb"></span></button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- KARTU 6: Close Active Window -->
+                                <div id="p-card-6" class="feature-card bg-white rounded-xl border border-slate-300/90 p-3 shadow-win-card">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="space-y-1">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <kbd class="app-kbd">Win</kbd>
+                                                <span class="text-xs text-slate-400 font-medium">+</span>
+                                                <kbd class="app-kbd">Q</kbd>
+                                                <h2 class="text-[13px] font-semibold text-win-text ml-1" data-app-i18n="c6Title">Close Active Window</h2>
+                                                <span class="text-[10px] text-slate-400" data-app-i18n="c6Tag">Same as Alt+F4</span>
+                                            </div>
+                                            <p class="text-[11px] text-win-subtext leading-relaxed" data-app-i18n="c6Desc">
+                                                Close the currently active window with one hand (easier to reach than pressing Alt + F4).
+                                            </p>
+                                        </div>
+                                        <button onclick="togglePreviewCard('p-card-6', 'c6Title')" class="win-toggle on mt-0.5"><span class="win-toggle-thumb"></span></button>
+                                    </div>
+                                </div>
+
+                                <!-- KARTU 7: Startup & System Tray -->
+                                <div class="bg-white rounded-xl border border-slate-300/90 p-3 shadow-win-card space-y-2.5">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <div>
+                                            <p class="text-xs font-medium text-win-text" data-app-i18n="startupTitle">Launch automatically when Windows starts</p>
+                                            <p class="text-[11px] text-win-subtext" data-app-i18n="startupDesc">The app will be ready to use automatically every time you turn on your PC.</p>
+                                        </div>
+                                        <button onclick="toggleSimpleBtn(this)" class="win-toggle on"><span class="win-toggle-thumb"></span></button>
+                                    </div>
+
+                                    <div class="border-t border-slate-200/80 pt-2 flex items-center justify-between gap-3">
+                                        <div>
+                                            <p class="text-xs font-medium text-win-text" data-app-i18n="trayTitle">Start hidden in System Tray</p>
+                                            <p class="text-[11px] text-win-subtext" data-app-i18n="trayDesc">Keep this settings window hidden in the bottom-right corner on startup.</p>
+                                        </div>
+                                        <button onclick="toggleSimpleBtn(this)" class="win-toggle off"><span class="win-toggle-thumb"></span></button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Footer Status Bar & Action Buttons -->
+                            <div class="px-4 py-2.5 bg-[#D3DCE6] border-t border-slate-300/90 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 text-[11px] text-slate-700 font-mono truncate max-w-[260px]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-win-primary shrink-0"></span>
+                                    <span id="previewLog">13:10:57 • Language switched to English</span>
+                                </div>
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <button onclick="showToast(siteLang === 'en' ? 'Minimized to System Tray icon' : 'Disembunyikan ke ikon System Tray')" class="px-3 py-1 rounded bg-white hover:bg-slate-50 border border-win-border text-xs font-medium text-win-text transition-colors" data-app-i18n="minTrayBtn">
+                                        Minimize to Tray
+                                    </button>
+                                    <button onclick="showToast(siteLang === 'en' ? 'WinScroll Desktop exited completely' : 'WinScroll Desktop dimatikan sepenuhnya')" class="px-3 py-1 rounded bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-200 border border-win-border text-xs font-medium text-win-text transition-colors" data-app-i18n="quitBtn">
+                                        Quit
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURE OVERVIEW GRID -->
+    <section id="features" class="py-16 border-t border-slate-800/80 bg-[#0E1422]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="max-w-2xl mb-10 space-y-2">
+                <h2 class="text-2xl font-bold text-white" data-web-i18n="featHeading">Core Productivity Shortcuts</h2>
+                <p class="text-sm text-slate-400" data-web-i18n="featSubheading">Designed to make window management and Virtual Desktop switching on Windows effortless.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                
+                <div class="p-5 rounded-xl bg-[#111726] border border-slate-800">
+                    <div class="flex items-center gap-1.5 mb-3">
+                        <kbd class="web-kbd">Win</kbd>
+                        <span class="text-slate-500 text-xs">+</span>
+                        <kbd class="web-kbd text-sky-300 border-sky-500/40">Scroll</kbd>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-1.5" data-web-i18n="f1Title">Slide Virtual Desktops</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="f1Desc">Switch between virtual desktops effortlessly by holding the Windows key and rolling your mouse scroll wheel. Customize direction, animation, and scroll sensitivity.</p>
+                </div>
+
+                <div class="p-5 rounded-xl bg-[#111726] border border-slate-800">
+                    <div class="flex items-center gap-1.5 mb-3">
+                        <kbd class="web-kbd">Win</kbd>
+                        <span class="text-slate-500 text-xs">+</span>
+                        <kbd class="web-kbd text-sky-300 border-sky-500/40">1–9</kbd>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-1.5" data-web-i18n="f2Title">Jump to Desktop</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="f2Desc">Jump directly to a specific virtual desktop number, with an option to automatically create a new desktop if it doesn't exist yet.</p>
+                </div>
+
+                <div class="p-5 rounded-xl bg-[#111726] border border-slate-800">
+                    <div class="flex items-center gap-1.5 mb-3">
+                        <kbd class="web-kbd">Win</kbd>
+                        <span class="text-slate-500 text-xs">+</span>
+                        <kbd class="web-kbd text-indigo-300 border-indigo-500/40">Shift</kbd>
+                        <span class="text-slate-500 text-xs">+</span>
+                        <kbd class="web-kbd">1–9</kbd>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-1.5" data-web-i18n="f3Title">Move Active Window</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="f3Desc">Send your currently focused application window to a specific virtual desktop without closing it. Supports Win+Shift, Win+Alt, or both.</p>
+                </div>
+
+                <div class="p-5 rounded-xl bg-[#111726] border border-slate-800">
+                    <div class="flex items-center gap-1.5 mb-3">
+                        <kbd class="web-kbd">Win</kbd>
+                        <span class="text-slate-500 text-xs">+</span>
+                        <kbd class="web-kbd text-sky-300 border-sky-500/40">Drag</kbd>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-1.5" data-web-i18n="f4Title">Drag Any Window</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="f4Desc">Hold the Windows key and click-drag anywhere inside a window to move it—no need to grab the top title bar.</p>
+                </div>
+
+                <div class="p-5 rounded-xl bg-[#111726] border border-slate-800">
+                    <div class="flex items-center gap-1.5 mb-3">
+                        <kbd class="web-kbd">Win</kbd>
+                        <span class="text-slate-500 text-xs">+</span>
+                        <kbd class="web-kbd text-sky-300 border-sky-500/40">T</kbd>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-1.5" data-web-i18n="f5Title">Auto-Hide Taskbar</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="f5Desc">Quickly hide or reveal the bottom Windows taskbar to maximize your workspace screen area.</p>
+                </div>
+
+                <div class="p-5 rounded-xl bg-[#111726] border border-slate-800">
+                    <div class="flex items-center gap-1.5 mb-3">
+                        <kbd class="web-kbd">Win</kbd>
+                        <span class="text-slate-500 text-xs">+</span>
+                        <kbd class="web-kbd text-rose-300 border-rose-500/40">Q</kbd>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-1.5" data-web-i18n="f6Title">Close Active Window</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="f6Desc">Close the currently active window with one hand—easier to reach than pressing Alt + F4.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- OFFLINE & SAFETY + QUICK START -->
+    <section id="security" class="py-16 border-t border-slate-800/80 bg-[#0B101B]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="p-5 rounded-xl bg-[#111726] border border-slate-800">
+                    <h3 class="text-sm font-semibold text-white mb-1.5" data-web-i18n="why1Title">Offline &amp; Private by Design</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="why1Desc">WinScroll Desktop requires no internet access. No telemetry, no analytics, and no external server connections.</p>
+                </div>
+
+                <div class="p-5 rounded-xl bg-[#111726] border border-slate-800">
+                    <h3 class="text-sm font-semibold text-white mb-1.5" data-web-i18n="why2Title">Lightweight System Tray App</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="why2Desc">Runs quietly in the bottom-right System Tray with minimal memory footprint and optional Windows startup launch.</p>
+                </div>
+
+                <div class="p-5 rounded-xl bg-[#111726] border border-slate-800">
+                    <h3 class="text-sm font-semibold text-white mb-1.5" data-web-i18n="why3Title">Freeware by Aeriforion</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="why3Desc">Free to download and use without ads or subscriptions. Built with a clean Windows 11 interface in English and Indonesian.</p>
+                </div>
+            </div>
+
+            <!-- Quick Start -->
+            <div id="install" class="p-6 rounded-xl bg-[#111726] border border-slate-800">
+                <h2 class="text-lg font-bold text-white mb-5" data-web-i18n="installHeading">Quick Start Guide</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white mb-1" data-web-i18n="step1Title">Download v2.2.20</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="step1Desc">Download the latest executable directly from the official release page.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white mb-1" data-web-i18n="step2Title">Launch &amp; Configure</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="step2Desc">Run WinScroll Desktop, toggle your preferred shortcuts, and minimize to the System Tray.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white mb-1" data-web-i18n="step3Title">Hold Win + Scroll</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed" data-web-i18n="step3Desc">Hold the Windows key and roll your mouse wheel to glide across Virtual Desktops.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 py-7 bg-[#080C14]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <img src="icon.png" alt="" class="w-5 h-5 shrink-0 object-contain">
+                <span class="text-xs font-semibold text-slate-300">© 2026 aeriforion. All rights reserved.</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-5 text-xs text-slate-400">
+                <a href="https://github.com/aeriforion" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">GitHub</a>
+                <a href="https://www.instagram.com/aeriforion/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Instagram</a>
+                <a href="https://ko-fi.com/aeriforion" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Ko-fi</a>
+                <a href="https://saweria.co/aeriforion" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Saweria</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL: ABOUT AND DONATE (Jendela Dialog Windows 11)
+    ====================================================================== -->
+    <div id="aboutModal" onclick="if(event.target === this) toggleAboutModal(false)" class="fixed inset-0 bg-black/60 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+        <div class="bg-[#F3F4F6] text-[#1A1A1A] rounded-xl max-w-[460px] w-full shadow-2xl border border-slate-300 overflow-hidden">
+            
+            <!-- Windows 11 Dialog Title Bar -->
+            <div class="h-9 bg-white px-3.5 flex items-center justify-between border-b border-slate-200 select-none">
+                <div class="flex items-center gap-2">
+                    <img src="icon.png" alt="" class="w-4 h-4 shrink-0 object-contain">
+                    <span class="text-xs font-medium text-slate-700" data-modal-i18n="dialogTitle">About and Donate • WinScroll Desktop</span>
+                </div>
+                <button onclick="toggleAboutModal(false)" class="w-8 h-7 rounded hover:bg-red-500 hover:text-white flex items-center justify-center text-slate-600 transition-colors" title="Close">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <!-- Dialog Content -->
+            <div class="p-4 space-y-3.5">
+                
+                <!-- Developer Profile Card -->
+                <div class="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs space-y-3">
+                    <div class="flex items-center gap-3.5">
+                        <!-- Avatar dengan fallback Emoji -->
+                        <div class="w-14 h-14 rounded-full overflow-hidden border border-slate-200 shrink-0 bg-pink-100 flex items-center justify-center">
+                            <img src="avatar.png" alt="Aeriforion Avatar" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <span style="display:none;" class="text-2xl">🐱</span>
+                        </div>
+                        <div>
+                            <h3 class="text-[15px] font-bold text-slate-900 leading-snug">WinScroll Desktop v2.2.20</h3>
+                            <p class="text-xs font-semibold text-rose-500 mt-0.5">Made with ♥ by Aeriforion</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed" data-modal-i18n="aboutDesc">
+                        A lightweight Windows utility for ultra-fast Virtual Desktop navigation and instant Taskbar Auto-Hide control.
+                    </p>
+                </div>
+
+                <!-- Section Label -->
+                <div class="px-1">
+                    <span class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">LINKS SOCIALS</span>
+                </div>
+
+                <!-- 4 Link Cards -->
+                <div class="space-y-2">
+                    <!-- 1. GitHub -->
+                    <a href="https://github.com/aeriforion" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-[#161B22] text-white flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-900">GitHub</div>
+                                <div class="text-[11px] text-slate-500">github.com/aeriforion</div>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
+                    </a>
+
+                    <!-- 2. Instagram -->
+                    <a href="https://www.instagram.com/aeriforion/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-900">Instagram</div>
+                                <div class="text-[11px] text-slate-500">@instagram.com/aeriforion</div>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
+                    </a>
+
+                    <!-- 3. Ko-fi -->
+                    <a href="https://ko-fi.com/aeriforion" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                    <path d="M4 6h12v7a5 5 0 01-5 5H9a5 5 0 01-5-5V6z" stroke="#1E293B" stroke-width="2"/>
+                                    <path d="M16 8h2a2.5 2.5 0 010 5h-2" stroke="#1E293B" stroke-width="2"/>
+                                    <path d="M10 14.5s-3-1.8-3-3.6a1.7 1.7 0 013-1.1 1.7 1.7 0 013 1.1c0 1.8-3 3.6-3 3.6z" fill="#FF5E5B"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-900">Ko-fi</div>
+                                <div class="text-[11px] text-slate-500" data-modal-i18n="kofiSub">Buy me a coffee</div>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
+                    </a>
+
+                    <!-- 4. Saweria -->
+                    <a href="https://saweria.co/aeriforion" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                                    <rect x="4" y="6" width="16" height="13" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>
+                                    <circle cx="9.5" cy="12" r="1.3" fill="#1E293B"/>
+                                    <circle cx="14.5" cy="12" r="1.3" fill="#1E293B"/>
+                                    <path d="M10 15.2c1.2.8 2.8.8 4 0" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-900">Saweria</div>
+                                <div class="text-[11px] text-slate-500" data-modal-i18n="saweriaSub">Help me survive</div>
+                            </div>
+                        </div>
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
+                    </a>
+                </div>
+
+                <!-- Dialog Footer -->
+                <div class="pt-2 flex items-center justify-between">
+                    <span class="text-[11px] text-slate-500">© 2026 aeriforion. All rights reserved.</span>
+                    <button onclick="toggleAboutModal(false)" class="px-5 py-1.5 rounded-md bg-white hover:bg-slate-50 border border-sky-500 text-xs font-medium text-slate-800 transition-colors" data-modal-i18n="closeBtn">
+                        Close
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Non-intrusive Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg border border-slate-700 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none z-50 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-xs bg-sky-400"></span>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <script>
+        let isPreviewMasterOn = true;
+        let siteLang = 'en'; // Default English
+        let taskbarHiddenDemo = false;
+
+        /**
+         * Menampilkan atau menyembunyikan modal About & Donate
+         */
+        function toggleAboutModal(show) {
+            const modal = document.getElementById('aboutModal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        /**
+         * Mengubah status Master Switch pada simulasi jendela aplikasi
+         */
+        function toggleMasterSwitch() {
+            isPreviewMasterOn = !isPreviewMasterOn;
+            const btn = document.getElementById('masterToggle');
+            const win = document.getElementById('appWindow');
+            const dot = document.getElementById('statusDot');
+            const sub = document.getElementById('headerSubtitle');
+            const lbl = document.getElementById('masterStatusLabel');
+
+            btn.classList.toggle('on', isPreviewMasterOn);
+            btn.classList.toggle('off', !isPreviewMasterOn);
+            btn.setAttribute('aria-checked', String(isPreviewMasterOn));
+            win.classList.toggle('app-disabled', !isPreviewMasterOn);
+
+            if (isPreviewMasterOn) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-600';
+                sub.className = 'text-xs font-medium text-emerald-700';
+                sub.textContent = siteLang === 'en' ? 'Active • Running in Tray' : 'Aktif • Berjalan di Tray';
+                lbl.textContent = siteLang === 'en' ? 'Active' : 'Aktif';
+                updatePreviewLog(siteLang === 'en' ? 'Application enabled' : 'Aplikasi diaktifkan');
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                sub.className = 'text-xs font-medium text-slate-500';
+                sub.textContent = siteLang === 'en' ? 'Inactive • Paused' : 'Nonaktif • Dijeda';
+                lbl.textContent = siteLang === 'en' ? 'Off' : 'Mati';
+                updatePreviewLog(siteLang === 'en' ? 'Application paused' : 'Aplikasi dijeda');
+            }
+        }
+
+        /**
+         * Mengaktifkan/menonaktifkan kartu fitur individual di jendela preview
+         */
+        function togglePreviewCard(cardId, titleKey) {
+            const card = document.getElementById(cardId);
+            const btn = card.querySelector('.win-toggle');
+            const nowOn = btn.classList.contains('off');
+            btn.classList.toggle('on', nowOn);
+            btn.classList.toggle('off', !nowOn);
+            card.classList.toggle('disabled-card', !nowOn);
+            const name = appDict[siteLang][titleKey] || cardId;
+            updatePreviewLog(`${name}: ${nowOn ? (siteLang === 'en' ? 'Enabled' : 'Diaktifkan') : (siteLang === 'en' ? 'Disabled' : 'Dimatikan')}`);
+        }
+
+        /**
+         * Toggle tombol switch sederhana (Startup & System Tray)
+         */
+        function toggleSimpleBtn(btn) {
+            const nowOn = btn.classList.contains('off');
+            btn.classList.toggle('on', nowOn);
+            btn.classList.toggle('off', !nowOn);
+            updatePreviewLog(nowOn ? 'Setting enabled' : 'Setting disabled');
+        }
+
+        /**
+         * Mengubah pilihan pada segmented control di dalam kartu
+         */
+        function selectSeg(btn) {
+            const group = btn.parentElement;
+            group.querySelectorAll('button').forEach(b => {
+                b.className = 'text-slate-700 hover:bg-black/5 text-[11px] font-medium py-1 px-2 rounded transition-colors';
+            });
+            btn.className = 'bg-win-primary text-white text-[11px] font-medium py-1 px-2 rounded transition-colors';
+            updatePreviewLog(`Selected: ${btn.textContent.trim()}`);
+        }
+
+        /**
+         * Simulasi tombol Toggle Now untuk Auto-Hide Taskbar
+         */
+        function triggerTaskbarDemo() {
+            taskbarHiddenDemo = !taskbarHiddenDemo;
+            const msg = taskbarHiddenDemo
+                ? (siteLang === 'en' ? 'Taskbar hidden' : 'Taskbar disembunyikan')
+                : (siteLang === 'en' ? 'Taskbar restored' : 'Taskbar ditampilkan kembali');
+            updatePreviewLog(msg);
+            showToast(msg);
+        }
+
+        /**
+         * Memperbarui log timestamp pada footer jendela preview
+         */
+        function updatePreviewLog(text) {
+            const now = new Date().toTimeString().split(' ')[0];
+            document.getElementById('previewLog').textContent = `${now} • ${text}`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0');
+            }, 2400);
+        }
+
+        // Kamus Bahasa Lengkap (English Default & Bahasa Indonesia)
+        const webDict = {
+            en: {
+                navFeatures: 'Features',
+                navSecurity: 'Offline & Safe',
+                navInstall: 'Quick Start',
+                navAboutBtn: 'About & Donate',
+                heroTagline: 'Ultra-fast Virtual Desktop navigation, instant window dragging, and one-key Taskbar Auto-Hide for Windows 10 &amp; 11. Built as a lightweight, offline utility with zero telemetry.',
+                heroSubtitle: 'A lightweight Windows utility for ultra-fast Virtual Desktop navigation and instant Taskbar Auto-Hide control. Hold the <kbd class="web-kbd mx-1 align-middle">Win</kbd> key to switch workspaces, send windows across desktops, or drag any window from anywhere.',
+                downloadBtn: 'Download v2.2.20 (.exe)',
+                supportBtn: 'About & Donate',
+                offlineBadgeTitle: '100% Offline & Safe Execution',
+                offlineBadgeDesc: 'Proprietary standalone freeware built by Aeriforion. Operates strictly offline with zero internet requests, zero telemetry, and no background data collection.',
+                featHeading: 'Core Productivity Shortcuts',
+                featSubheading: 'Designed to make window management and Virtual Desktop switching on Windows effortless.',
+                f1Title: 'Slide Virtual Desktops',
+                f1Desc: 'Switch between virtual desktops effortlessly by holding the Windows key and rolling your mouse scroll wheel. Customize direction, animation, and scroll sensitivity.',
+                f2Title: 'Jump to Desktop',
+                f2Desc: 'Jump directly to a specific virtual desktop number, with an option to automatically create a new desktop if it doesn\'t exist yet.',
+                f3Title: 'Move Active Window',
+                f3Desc: 'Send your currently focused application window to a specific virtual desktop without closing it. Supports Win+Shift, Win+Alt, or both.',
+                f4Title: 'Drag Any Window',
+                f4Desc: 'Hold the Windows key and click-drag anywhere inside a window to move it—no need to grab the top title bar.',
+                f5Title: 'Auto-Hide Taskbar',
+                f5Desc: 'Quickly hide or reveal the bottom Windows taskbar to maximize your workspace screen area.',
+                f6Title: 'Close Active Window',
+                f6Desc: 'Close the currently active window with one hand—easier to reach than pressing Alt + F4.',
+                why1Title: 'Offline &amp; Private by Design',
+                why1Desc: 'WinScroll Desktop requires no internet access. No telemetry, no analytics, and no external server connections.',
+                why2Title: 'Lightweight System Tray App',
+                why2Desc: 'Runs quietly in the bottom-right System Tray with minimal memory footprint and optional Windows startup launch.',
+                why3Title: 'Freeware by Aeriforion',
+                why3Desc: 'Free to download and use without ads or subscriptions. Built with a clean Windows 11 interface in English and Indonesian.',
+                installHeading: 'Quick Start Guide',
+                step1Title: 'Download v2.2.20',
+                step1Desc: 'Download the latest executable directly from the official release page.',
+                step2Title: 'Launch &amp; Configure',
+                step2Desc: 'Run WinScroll Desktop, toggle your preferred shortcuts, and minimize to the System Tray.',
+                step3Title: 'Hold Win + Scroll',
+                step3Desc: 'Hold the Windows key and roll your mouse wheel to glide across Virtual Desktops.'
+            },
+            id: {
+                navFeatures: 'Fitur Utama',
+                navSecurity: 'Offline & Aman',
+                navInstall: 'Cara Pasang',
+                navAboutBtn: 'Tentang & Donasi',
+                heroTagline: 'Navigasi Virtual Desktop super cepat, geser jendela instan, dan Auto-Hide Taskbar satu tombol untuk Windows 10 &amp; 11. Dibangun sebagai utilitas ringan dan offline tanpa telemetri.',
+                heroSubtitle: 'Utilitas Windows ringan untuk navigasi Virtual Desktop super cepat dan kontrol Auto-Hide Taskbar instan. Tahan tombol <kbd class="web-kbd mx-1 align-middle">Win</kbd> untuk berpindah ruang kerja, memindahkan aplikasi, atau menggeser jendela dari mana saja.',
+                downloadBtn: 'Download v2.2.20 (.exe)',
+                supportBtn: 'Tentang & Donasi',
+                offlineBadgeTitle: '100% Offline & Aman Digunakan',
+                offlineBadgeDesc: 'Aplikasi gratis (freeware) buatan Aeriforion. Berjalan sepenuhnya secara offline tanpa koneksi internet, tanpa telemetri, dan tanpa pengumpulan data.',
+                featHeading: 'Pintasan Produktivitas Utama',
+                featSubheading: 'Dirancang agar manajemen jendela dan perpindahan Virtual Desktop di Windows terasa mulus.',
+                f1Title: 'Geser Ruang Kerja (Virtual Desktop)',
+                f1Desc: 'Pindah antar ruang kerja virtual dengan menahan tombol Windows lalu memutar roda scroll mouse. Mendukung pengaturan arah, animasi, dan sensitivitas.',
+                f2Title: 'Lompat ke Desktop Tertentu',
+                f2Desc: 'Langsung berpindah ke nomor ruang kerja tertentu, lengkap dengan opsi membuat ruang kerja baru otomatis jika belum ada.',
+                f3Title: 'Pindahkan Aplikasi Aktif',
+                f3Desc: 'Kirim jendela aplikasi yang sedang aktif ke ruang kerja lain tanpa menutupnya. Mendukung Win+Shift, Win+Alt, atau keduanya.',
+                f4Title: 'Geser Jendela dari Mana Saja',
+                f4Desc: 'Tahan tombol Windows lalu klik dan seret bagian dalam jendela mana saja untuk memindahkannya tanpa harus menarik bilah judul atas.',
+                f5Title: 'Sembunyikan Taskbar Otomatis',
+                f5Desc: 'Sembunyikan atau munculkan kembali bilah Taskbar bawah Windows secara cepat agar area layar lebih luas.',
+                f6Title: 'Tutup Aplikasi Aktif',
+                f6Desc: 'Tutup jendela aplikasi yang sedang aktif dengan satu tangan—lebih mudah dijangkau daripada Alt + F4.',
+                why1Title: 'Offline &amp; Privasi Terjaga',
+                why1Desc: 'WinScroll Desktop tidak membutuhkan akses internet sama sekali. Tanpa telemetri, analitik, maupun koneksi ke server luar.',
+                why2Title: 'Ringan di System Tray',
+                why2Desc: 'Berjalan senyap di pojok kanan bawah System Tray dengan penggunaan memori sangat rendah serta opsi auto-start saat Windows menyala.',
+                why3Title: 'Gratis (Freeware) oleh Aeriforion',
+                why3Desc: 'Gratis diunduh dan digunakan tanpa iklan atau biaya langganan, dengan antarmuka Windows 11 dalam Bahasa Inggris & Indonesia.',
+                installHeading: 'Panduan Cepat',
+                step1Title: 'Unduh v2.2.20',
+                step1Desc: 'Unduh file executable terbaru langsung dari halaman rilis resmi.',
+                step2Title: 'Jalankan &amp; Atur',
+                step2Desc: 'Buka WinScroll Desktop, aktifkan pintasan yang diinginkan, lalu minimalkan ke System Tray.',
+                step3Title: 'Tahan Win + Scroll',
+                step3Desc: 'Tahan tombol Windows dan putar roda scroll mouse Anda untuk berpindah antar Virtual Desktop.'
+            }
+        };
+
+        const appDict = {
+            en: {
+                appLangBtn: 'Language: English',
+                appAboutBtn: 'About and Donate',
+                c1Title: 'Slide Virtual Desktops',
+                c1Desc: 'Switch between virtual desktops effortlessly by holding the <strong>Windows</strong> key and rolling your mouse <strong>Scroll</strong> wheel.',
+                dirLbl: 'Direction',
+                dir1: 'Down → Right',
+                dir2: 'Up → Right',
+                animLbl: 'Animation',
+                anim1: 'Windows Default',
+                anim2: 'No Animation',
+                sensLbl: 'Scroll Sensitivity',
+                s1: 'Fast',
+                s2: 'Normal',
+                s3: 'Relaxed',
+                c2Title: 'Jump to Desktop',
+                c2Desc: 'Jump directly to a specific virtual desktop number (e.g., press <strong>Win + 2</strong> to go straight to desktop #2).',
+                rangeLbl: 'Desktop Range',
+                autoCreateChk: "Create new virtual desktop automatically if it doesn't exist",
+                c3Title: 'Move Active Window',
+                c3Desc: 'Send your currently focused application window to a specific virtual desktop without closing it.',
+                shortcutLbl: 'Shortcut',
+                bothLbl: 'Both',
+                afterMoveLbl: 'After Moving',
+                stayOpt: 'Stay on Desktop',
+                followOpt: 'Follow Window',
+                c4Title: 'Drag Any Window',
+                c4Tag: 'Titlebar / Borderless',
+                c4Desc: 'Hold the <strong>Windows</strong> key and click-drag anywhere inside a window to move it (no need to grab the top title bar).',
+                snapChk: 'Enable Windows Snap options when dragged to screen edges',
+                c5Title: 'Auto-Hide Taskbar',
+                c5Desc: 'Quickly hide or reveal the bottom Windows taskbar to maximize your workspace screen area.',
+                toggleNowBtn: 'Toggle Now',
+                c6Title: 'Close Active Window',
+                c6Tag: 'Same as Alt+F4',
+                c6Desc: 'Close the currently active window with one hand (easier to reach than pressing Alt + F4).',
+                startupTitle: 'Launch automatically when Windows starts',
+                startupDesc: 'The app will be ready to use automatically every time you turn on your PC.',
+                trayTitle: 'Start hidden in System Tray',
+                trayDesc: 'Keep this settings window hidden in the bottom-right corner on startup.',
+                minTrayBtn: 'Minimize to Tray',
+                quitBtn: 'Quit'
+            },
+            id: {
+                appLangBtn: 'Bahasa: Indonesia',
+                appAboutBtn: 'Tentang & Donasi',
+                c1Title: 'Geser Ruang Kerja (Virtual Desktop)',
+                c1Desc: 'Pindah antar halaman layar kerja yang berbeda cukup dengan menahan tombol <strong>Windows</strong> lalu memutar roda <strong>Scroll</strong> mouse.',
+                dirLbl: 'Arah Geser',
+                dir1: 'Bawah → Kanan',
+                dir2: 'Atas → Kanan',
+                animLbl: 'Efek Animasi',
+                anim1: 'Bawaan Windows',
+                anim2: 'Tanpa Animasi',
+                sensLbl: 'Sensitivitas Scroll',
+                s1: 'Cepat',
+                s2: 'Normal',
+                s3: 'Santai',
+                c2Title: 'Lompat ke Ruang Kerja Tertentu',
+                c2Desc: 'Langsung pindah ke ruang kerja nomor tertentu (contoh: tekan <strong>Win + 2</strong> untuk langsung menuju desktop ke-2).',
+                rangeLbl: 'Batas Angka',
+                autoCreateChk: 'Buat ruang kerja baru secara otomatis jika nomor belum ada',
+                c3Title: 'Pindahkan Aplikasi ke Ruang Kerja Lain',
+                c3Desc: 'Kirim jendela aplikasi yang sedang Anda buka saat ini ke ruang kerja nomor tertentu tanpa perlu menutupnya.',
+                shortcutLbl: 'Kombinasi Tombol',
+                bothLbl: 'Keduanya',
+                afterMoveLbl: 'Setelah Dipindah',
+                stayOpt: 'Tetap di Layar Ini',
+                followOpt: 'Ikut Pindah Layar',
+                c4Title: 'Geser Jendela dari Bagian Mana Saja',
+                c4Tag: '• Bebas area klik',
+                c4Desc: 'Tahan tombol <strong>Windows</strong> lalu klik & tahan di bagian dalam jendela mana saja untuk menggesernya (tidak harus menarik bagian atas).',
+                snapChk: 'Aktifkan pembelah layar otomatis (Windows Snap) saat ditarik ke pinggir',
+                c5Title: 'Sembunyikan Bilah Bawah (Taskbar)',
+                c5Desc: 'Sembunyikan atau munculkan bilah menu bawah Windows secara cepat agar tampilan layar kerja terasa lebih luas.',
+                toggleNowBtn: 'Coba Sekarang',
+                c6Title: 'Tutup Aplikasi yang Sedang Aktif',
+                c6Tag: '• Pengganti Alt+F4',
+                c6Desc: 'Menutup jendela aplikasi yang sedang dibuka dengan satu tangan (lebih mudah dijangkau daripada menekan Alt + F4).',
+                startupTitle: 'Jalankan otomatis saat Windows menyala',
+                startupDesc: 'Aplikasi langsung siap pakai setiap kali komputer dihidupkan.',
+                trayTitle: 'Sembunyikan ke pojok kanan bawah (System Tray)',
+                trayDesc: 'Jendela pengaturan ini tidak akan muncul memenuhi layar saat startup.',
+                minTrayBtn: 'Sembunyikan ke Tray',
+                quitBtn: 'Keluar'
+            }
+        };
+
+        const modalDict = {
+            en: {
+                dialogTitle: 'About and Donate • WinScroll Desktop',
+                aboutDesc: 'A lightweight Windows utility for ultra-fast Virtual Desktop navigation and instant Taskbar Auto-Hide control.',
+                kofiSub: 'Buy me a coffee',
+                saweriaSub: 'Help me survive',
+                closeBtn: 'Close'
+            },
+            id: {
+                dialogTitle: 'Tentang & Donasi • WinScroll Desktop',
+                aboutDesc: 'Utilitas Windows ringan untuk navigasi Virtual Desktop super cepat dan kontrol Auto-Hide Taskbar instan.',
+                kofiSub: 'Traktir kopi',
+                saweriaSub: 'Dukung pengembangan aplikasi',
+                closeBtn: 'Tutup'
+            }
+        };
+
+        /**
+         * Mengganti bahasa seluruh halaman web, preview aplikasi, dan modal (EN <-> ID)
+         */
+        function toggleSiteLanguage() {
+            siteLang = siteLang === 'en' ? 'id' : 'en';
+            document.documentElement.lang = siteLang;
+            document.getElementById('siteLangLabel').textContent = siteLang.toUpperCase();
+
+            document.querySelectorAll('[data-web-i18n]').forEach(el => {
+                const key = el.getAttribute('data-web-i18n');
+                if (webDict[siteLang][key]) el.innerHTML = webDict[siteLang][key];
+            });
+
+            document.querySelectorAll('[data-app-i18n]').forEach(el => {
+                const key = el.getAttribute('data-app-i18n');
+                if (appDict[siteLang][key]) el.innerHTML = appDict[siteLang][key];
+            });
+
+            document.querySelectorAll('[data-modal-i18n]').forEach(el => {
+                const key = el.getAttribute('data-modal-i18n');
+                if (modalDict[siteLang][key]) el.innerHTML = modalDict[siteLang][key];
+            });
+
+            const sub = document.getElementById('headerSubtitle');
+            const lbl = document.getElementById('masterStatusLabel');
+            if (isPreviewMasterOn) {
+                sub.textContent = siteLang === 'en' ? 'Active • Running in Tray' : 'Aktif • Berjalan di Tray';
+                lbl.textContent = siteLang === 'en' ? 'Active' : 'Aktif';
+            } else {
+                sub.textContent = siteLang === 'en' ? 'Inactive • Paused' : 'Nonaktif • Dijeda';
+                lbl.textContent = siteLang === 'en' ? 'Off' : 'Mati';
+            }
+            updatePreviewLog(siteLang === 'en' ? 'Language switched to English' : 'Bahasa diubah ke Bahasa Indonesia');
+        }
+    </script>
+</body>
+</html>
