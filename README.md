@@ -34,9 +34,3 @@ A lightweight, standalone Windows utility (~55 KB, zero external dependencies) f
 7. **System Tray & Startup**
    - Closing the Settings window (`X`) or clicking **Minimize to Tray** keeps the app running quietly in the System Tray.
    - Click the tray icon to reopen Settings, or right-click for quick toggles and **Restart as Administrator**.
-
-
-- Double-click **`build.bat`**, or run in PowerShell:
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File .\build.ps1
-  ```
